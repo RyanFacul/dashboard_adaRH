@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Principal - RH{% endblock %}
+
+{% block page_actions %}
+<button type="button" class="action-button" data-export-url="{{ url_for('export_dashboard_pdf') }}">Exportar gráficos (PDF)</button>
+{% endblock %}
+
+{% block content %}
+    <h1>Dashboard de Análise de RH</h1>
+
+    <div class="summary-metrics">
+        <div class="metric-card">
+            <h2>Total de Funcionários</h2>
+            <p>{{ metrics.total_employees }}</p>
+        </div>
+        <div class="metric-card">
+            <h2>Total de Ausências</h2>
+            <p>{{ metrics.total_absences }}</p>
+        </div>
+        <div class="metric-card">
+            <h2>Funcionários Ausentes Únicos</h2>
+            <p>{{ metrics.unique_absent_employees }}</p>
+        </div>
+        <div class="metric-card">
+            <h2>Taxa de Absenteísmo Global</h2>
+            <p>{{ metrics.absenteeism_rate }}</p>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <h2>Análise de Absenteísmo</h2>
+        <div class="chart-card">
+            <h3>Ausências por Mês</h3>
+            {% if plots.monthly_absences %}
+            <img src="{{ plots.monthly_absences }}" alt="Gráfico de Ausências por Mês">
+            {% else %}
+            <p>Nenhum dado de ausência mensal aprovada para exibir.</p>
+            {% endif %}
+        </div>
+        <div class="chart-card">
+            <h3>Distribuição de Ausências por Status</h3>
+            {% if plots.absence_status_distribution %}
+            <img src="{{ plots.absence_status_distribution }}" alt="Gráfico de Distribuição de Ausências por Status">
+            {% else %}
+            <p>Nenhum dado de status de ausência para exibir.</p>
+            {% endif %}
+        </div>
+        <div class="chart-card">
+            <h3>Top 5 Funcionários com Mais Ausências Aprovadas</h3>
+            {% if plots.top_absent_users %}
+            <img src="{{ plots.top_absent_users }}" alt="Gráfico de Top 5 Funcionários com Mais Ausências">
+            {% else %}
+            <p>Nenhum dado de top ausências aprovadas para exibir.</p>
+            {% endif %}
+        </div>
+        {% if plots.atestado_types %}
+        <div class="chart-card">
+            <h3>Tipos de Atestado Aceitos</h3>
+            <img src="{{ plots.atestado_types }}" alt="Gráfico de Tipos de Atestado">
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="chart-section">
+        <h2>Análise de Ponto</h2>
+        <div class="chart-card">
+            <h3>Média de Horas Trabalhadas por Funcionário</h3>
+            {% if plots.avg_hours_worked %}
+            <img src="{{ plots.avg_hours_worked }}" alt="Gráfico de Média de Horas Trabalhadas">
+            {% else %}
+            <p>Nenhum dado de horas trabalhadas para exibir.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

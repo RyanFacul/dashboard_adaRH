@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Previsões de ML - RH{% endblock %}
+
+{% block page_actions %}
+<button type="button" class="action-button" data-export-url="{{ url_for('export_ml_pdf') }}">Exportar gráficos (PDF)</button>
+{% endblock %}
+
+{% block content %}
+    <h1>Previsões de Absenteísmo (Machine Learning)</h1>
+
+    <div class="ml-results-section">
+        <p>Abaixo estão as previsões de absenteísmo para os próximos 7 dias, destacando funcionários com alta probabilidade de ausência.</p>
+        
+        {% if prediction_results %}
+            {% if prediction_results[0].error %}
+                <p class="error-message">{{ prediction_results[0].error }}</p>
+            {% else %}
+                <div class="chart-container">
+                    {% if ml_plots.top_risk_employees_chart %}
+                        <h2>Probabilidade de Ausência por Funcionário (Top 10)</h2>
+                        <img src="{{ ml_plots.top_risk_employees_chart }}" alt="Gráfico de Probabilidade de Ausência" class="ml-chart">
+                    {% else %}
+                        <p>Nenhum gráfico de risco de funcionários disponível, talvez não haja previsões de alto risco.</p>
+                    {% endif %}
+                </div>
+
+                <h2>Detalhes das Previsões de Alto Risco</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Data da Predição</th>
+                            <th>Probabilidade de Ausência</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in prediction_results %}
+                            <tr class="{% if result.absence_probability|float > 0.5 %}high-risk{% endif %}">
+                                <td>{{ result.username }}</td>
+                                <td>{{ result.absence_date }}</td>
+                                <td>{{ result.absence_probability }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="note"><strong>Nota:</strong> As probabilidades são apenas uma indicação. A cor de fundo da tabela destaca probabilidades mais altas (acima de 0.5 neste exemplo).</p>
+            {% endif %}
+        {% else %}
+            <p>Nenhuma previsão disponível no momento. O modelo pode não ter sido treinado ou não há dados de alto risco para os próximos dias.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

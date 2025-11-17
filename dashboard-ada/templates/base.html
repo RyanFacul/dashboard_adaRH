@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard RH{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static_files', filename='style.css') }}">
+</head>
+<body class="{% if theme|default('light') == 'dark' %}dark-mode{% endif %}">
+    <header>
+        <div class="header-content">
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard Principal</a>
+                <a href="{{ url_for('ml_predictions') }}">Previsões de ML</a>
+            </nav>
+            <div class="header-actions">
+                <button type="button" id="toggle-theme-btn" class="action-button" data-current-theme="{{ theme|default('light') }}">
+                    {% if theme|default('light') == 'dark' %}Modo Claro{% else %}Modo Escuro{% endif %}
+                </button>
+                {% block page_actions %}{% endblock %}
+            </div>
+        </div>
+    </header>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleButton = document.getElementById('toggle-theme-btn');
+            const exportButtons = document.querySelectorAll('[data-export-url]');
+
+            if (toggleButton) {
+                toggleButton.addEventListener('click', function () {
+                    fetch('{{ url_for("toggle_theme") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({})
+                    })
+                        .then(function () {
+                            window.location.reload();
+                        })
+                        .catch(function () {
+                            window.location.reload();
+                        });
+                });
+            }
+
+            exportButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const targetUrl = button.getAttribute('data-export-url');
+                    if (targetUrl) {
+                        window.location.href = targetUrl;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
